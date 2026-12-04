@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     env:
       GITHUB_PAT: ${{ github.token }}
       R_COMPILE_AND_INSTALL_PACKAGES: never
