@@ -1,7 +1,13 @@
-name: Publish Docker image to Docker Hub
+name: Publish Docker image to a registry
 
 on:
   workflow_call:
+    inputs:
+      registry:
+        required: false
+        default: docker.io
+        type: string
+        description: Registry hostname, for example ghcr.io or docker.io. Default is docker.io.
     secrets:
       DOCKERHUB_USERNAME:
         required: false
@@ -13,40 +19,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  push_to_registries:
-    name: Push Docker image to Docker Hub
+  push_to_registry:
+    name: Push Docker image to ${{ inputs.registry }}
     runs-on: ubuntu-26.04
     permissions:
       contents: read
-    env:
-      IMAGE_NAME: ${{ github.repository }}
+      packages: write
     steps:
       - name: Check out the repo
         uses: actions/checkout@v7
+
       - name: Lint Dockerfile
         uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: "Dockerfile"
+
       - name: Prepare tags
         id: docker_meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.IMAGE_NAME }}
+          images: ${{ inputs.registry }}/${{ github.repository }}
           tags: |
             type=ref,event=branch
             type=ref,event=pr
             type=schedule,pattern=main
             type=schedule,pattern=weekly
             type=semver,pattern={{major}}.{{minor}}.{{patch}}
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
-      - name: Login to DockerHub
+
+      - name: Login to registry
         if: github.event_name != 'pull_request'
         uses: docker/login-action@v4
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Build image and push to Docker Hub
+          registry: ${{ inputs.registry }}
+          username: ${{ secrets.DOCKERHUB_USERNAME || github.actor }}
+          password: ${{ secrets.DOCKERHUB_TOKEN || github.token }}
+
+      - name: Build image and push to registry
         uses: docker/build-push-action@v7
         with:
           context: .
