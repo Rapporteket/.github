@@ -5,7 +5,7 @@
 #   docker:
 #     permissions:
 #       contents: read
-#     uses: rapporteket/.github/.github/workflows/docker.yml@main
+#     uses: rapporteket/.github/.github/workflows/docker.yml@v1
 #     with:
 #       registry: docker.io
 #     secrets:
@@ -18,7 +18,7 @@
 #     permissions:
 #       contents: read
 #       packages: write
-#     uses: rapporteket/.github/.github/workflows/docker.yml@main
+#     uses: rapporteket/.github/.github/workflows/docker.yml@v1
 #     with:
 #       registry: ghcr.io
 
