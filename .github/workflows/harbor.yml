@@ -18,6 +18,8 @@ jobs:
   build:
     name: Push Docker image to Harbor
     runs-on: ubuntu-26.04
+    permissions:
+      contents: read
     env:
       IMAGE_NAME: ${{ github.repository }}
     steps:
