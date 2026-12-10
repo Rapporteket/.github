@@ -3,14 +3,21 @@
 # Docker Hub (provide Docker Hub credentials to push)
 # jobs:
 #   docker:
+#     permissions:
+#       contents: read
 #     uses: rapporteket/.github/.github/workflows/docker.yml@main
+#     with:
+#       registry: docker.io
 #     secrets:
 #       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
 #       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 #
-# GitHub Container Registry (uses github.actor and github.token to authenticate)
+# GitHub Container Registry (caller must grant packages: write)
 # jobs:
 #   docker:
+#     permissions:
+#       contents: read
+#       packages: write
 #     uses: rapporteket/.github/.github/workflows/docker.yml@main
 #     with:
 #       registry: ghcr.io
@@ -39,9 +46,6 @@ jobs:
   push_to_registry:
     name: Push Docker image to ${{ inputs.registry }}
     runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-      packages: write
     steps:
       - name: Check out the repo
         uses: actions/checkout@v7
