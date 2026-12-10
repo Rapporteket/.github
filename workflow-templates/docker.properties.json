@@ -1,6 +1,6 @@
 {
     "name": "Build and upload docker image",
-    "description": "Build a docker image and upload it to dockerhub. Runs on a weekly schedule and on code changes.",
+    "description": "Build a docker image and upload it to GitHub Container Registry. Runs on a weekly schedule and on code changes.",
     "iconName": "logo",
     "categories": [
         "Dockerfile"

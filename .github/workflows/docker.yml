@@ -1,7 +1,37 @@
-name: Publish Docker image to Docker Hub
+# Examples:
+#
+# Docker Hub (provide Docker Hub credentials to push)
+# jobs:
+#   docker:
+#     permissions:
+#       contents: read
+#     uses: rapporteket/.github/.github/workflows/docker.yml@v1
+#     with:
+#       registry: docker.io
+#     secrets:
+#       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+#       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+#
+# GitHub Container Registry (caller must grant packages: write)
+# jobs:
+#   docker:
+#     permissions:
+#       contents: read
+#       packages: write
+#     uses: rapporteket/.github/.github/workflows/docker.yml@v1
+#     with:
+#       registry: ghcr.io
+
+name: Publish Docker image to a registry
 
 on:
   workflow_call:
+    inputs:
+      registry:
+        required: false
+        default: docker.io
+        type: string
+        description: Registry hostname, for example ghcr.io or docker.io. Default is docker.io.
     secrets:
       DOCKERHUB_USERNAME:
         required: false
@@ -9,44 +39,46 @@ on:
         required: false
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-docker
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.registry }}-docker
   cancel-in-progress: true
 
 jobs:
-  push_to_registries:
-    name: Push Docker image to Docker Hub
+  push_to_registry:
+    name: Push Docker image to ${{ inputs.registry }}
     runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-    env:
-      IMAGE_NAME: ${{ github.repository }}
     steps:
       - name: Check out the repo
         uses: actions/checkout@v7
+
       - name: Lint Dockerfile
         uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: "Dockerfile"
+
       - name: Prepare tags
         id: docker_meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.IMAGE_NAME }}
+          images: ${{ inputs.registry }}/${{ github.repository }}
           tags: |
             type=ref,event=branch
             type=ref,event=pr
             type=schedule,pattern=main
             type=schedule,pattern=weekly
             type=semver,pattern={{major}}.{{minor}}.{{patch}}
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
-      - name: Login to DockerHub
+
+      - name: Login to registry
         if: github.event_name != 'pull_request'
         uses: docker/login-action@v4
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Build image and push to Docker Hub
+          registry: ${{ inputs.registry }}
+          username: ${{ inputs.registry == 'ghcr.io' && github.actor || secrets.DOCKERHUB_USERNAME }}
+          password: ${{ inputs.registry == 'ghcr.io' && github.token || secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build image and push to registry
         uses: docker/build-push-action@v7
         with:
           context: .
