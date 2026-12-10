@@ -18,6 +18,8 @@ concurrency:
 jobs:
   lint:
     runs-on: ubuntu-26.04
+    permissions:
+      contents: read
     env:
       GITHUB_PAT: ${{ github.token }}
       R_COMPILE_AND_INSTALL_PACKAGES: never

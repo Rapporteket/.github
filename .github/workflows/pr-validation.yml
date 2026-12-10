@@ -6,6 +6,7 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-26.04
+    permissions: {}
     steps:
       - name: Validate required checklist
         env:
