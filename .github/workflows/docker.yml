@@ -1,3 +1,20 @@
+# Examples:
+#
+# Docker Hub (provide Docker Hub credentials to push)
+# jobs:
+#   docker:
+#     uses: rapporteket/.github/.github/workflows/docker.yml@main
+#     secrets:
+#       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+#       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+#
+# GitHub Container Registry (uses github.actor and github.token to authenticate)
+# jobs:
+#   docker:
+#     uses: rapporteket/.github/.github/workflows/docker.yml@main
+#     with:
+#       registry: ghcr.io
+
 name: Publish Docker image to a registry
 
 on:
